@@ -95,6 +95,10 @@ tertipu strategi yang cuma bagus di data latih."
 
 - Panel menghitung ukuran posisi dari: ekuitas, risiko % per trade,
   harga entry, harga stop (default stop = 90% dari entry).
+- **Isi dulu sebelum menyorot hasil: entry = harga NVDAX saat ini,
+  stop = 90% entry.** Entry default (100) bukan harga token — bila
+  tidak diubah, quantity / notional yang tampil tidak berhubungan
+  dengan NVDAX dari langkah 3.
 - Hasil: risk amount, quantity, dan notional.
 - **Saran Kelly-lite** muncul otomatis bila backtest sudah dijalankan di
   langkah 3 (tab ini memakai hasil backtest terakhir): persentase
@@ -117,7 +121,7 @@ dulu bila mau menunjukkan Kelly.
 | Screener | NVDAX (NVIDIA xStock) | TSLAX, AAPLX, MSFTX |
 | Banding issuer | Saham dengan ≥ 2 issuer (cek spread ≠ 0) | Saham lain di tabel banding issuer |
 | Backtester | NVDAX, Momentum Breakout, modal 10.000 | TSLAX, EMA Cross |
-| Sizing | Hasil backtest langkah 3 (entry dari harga token saat ini) | Input manual: ekuitas 10.000, risiko 1%, entry = harga NVDAX, stop = 90% entry |
+| Sizing | Hasil backtest langkah 3; entry = harga NVDAX saat ini, stop = 90% entry (langkah utama — lihat langkah 4) | Token lain (mis. TSLAX): entry = harga token itu saat ini, stop = 90% entry |
 
 ## 4. Jebakan yang harus dihindari
 

@@ -94,3 +94,16 @@ submit DITAHAN.
 - Sisa risiko operasional saat demo: rate limit free tier CoinGecko
   (~5–15 call/menit) — mitigasi ada di `docs/demo-guide.md` bagian
   "Jebakan".
+- `npm run lint` (oxlint): **0 error, 7 warnings — DITERIMA (accepted),
+  bukan blocker** (F-FINAL-4, review final Pattimura 2 Des 2026).
+  Lokasi: `src/components/shell/tabs.tsx:37,41,45`
+  (`react/only-export-components`), `src/app/screener/ScreenerPage.tsx:39`
+  (`only-export-components`) dan `:116` (`set-state-in-effect`),
+  `src/components/screener/FilterBar.tsx:8`
+  (`only-export-components`),
+  `src/components/shell/BacktestPanel.tsx:99`
+  (`set-state-in-effect`). Alasan diterima: warisan track-track
+  sebelumnya yang sudah GO (T6-final hanya menyentuh README + docs),
+  0 error, non-blocking, mayoritas hint React Compiler / Fast Refresh —
+  bukan cacat fungsional. Perbaikan diserahkan ke jalur fix lain bila
+  perlu; juri menjalankan lint tidak akan menemukan error.
