@@ -41,7 +41,8 @@ export function AppShell({ activeTab, onTabChange, children }: AppShellProps) {
             Screener saham tokenisasi + backtester — ekor panjang, peluang panjang.
           </p>
           {/* Q-FINAL-4: aksen motif kecil di sekitar judul utama */}
-          <div style={{ width: 160, marginTop: 10 }}>
+          {/* Q-R1-1 (putusan koordinator): pusatkan strip — rata kiri terbaca seperti fragmen terpotong */}
+          <div style={{ width: 160, margin: '10px auto 0' }}>
             <BatikBand height={10} />
           </div>
         </div>
