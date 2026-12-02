@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // GitHub Pages project page: https://backburner036-prog.github.io/long-tail-screener/
+  base: '/long-tail-screener/',
   plugins: [react()],
   test: {
     // F-T5a-1: .worktrees/ berisi checkout lane lain — test dari root
