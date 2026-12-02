@@ -23,6 +23,23 @@ export interface SizingPanelProps {
   defaultEntryPrice?: number;
 }
 
+const fieldStyle: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
+  fontSize: 14,
+  minWidth: 140,
+};
+
+const inputStyle: React.CSSProperties = {
+  padding: '8px 10px',
+  borderRadius: 8,
+  border: '1px solid #c9bda6',
+  fontSize: 14,
+  background: '#ffffff',
+  color: '#1f2937',
+};
+
 function fmt(n: number, digits = 2): string {
   if (!Number.isFinite(n)) return '—';
   return n.toFixed(digits);
@@ -76,22 +93,51 @@ export function SizingPanel(props: SizingPanelProps): ReactElement {
       <BatikStrip />
       <h2>Position Sizing &amp; Risiko</h2>
 
-      <div>
-        <label>
+      {/* Q-FINAL-1: pola sama dengan Backtester — label di atas input,
+          4 kolom grid dengan gap yang sama. */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+          gap: 16,
+        }}
+      >
+        <label style={fieldStyle}>
           Ekuitas
-          <input type="number" value={equity} onChange={(e) => setEquity(e.target.value)} />
+          <input
+            type="number"
+            value={equity}
+            onChange={(e) => setEquity(e.target.value)}
+            style={inputStyle}
+          />
         </label>
-        <label>
+        <label style={fieldStyle}>
           Risk %
-          <input type="number" step="0.1" value={riskPct} onChange={(e) => setRiskPct(e.target.value)} />
+          <input
+            type="number"
+            step="0.1"
+            value={riskPct}
+            onChange={(e) => setRiskPct(e.target.value)}
+            style={inputStyle}
+          />
         </label>
-        <label>
+        <label style={fieldStyle}>
           Harga entry
-          <input type="number" value={entryPrice} onChange={(e) => setEntryPrice(e.target.value)} />
+          <input
+            type="number"
+            value={entryPrice}
+            onChange={(e) => setEntryPrice(e.target.value)}
+            style={inputStyle}
+          />
         </label>
-        <label>
+        <label style={fieldStyle}>
           Harga stop
-          <input type="number" value={stopPrice} onChange={(e) => setStopPrice(e.target.value)} />
+          <input
+            type="number"
+            value={stopPrice}
+            onChange={(e) => setStopPrice(e.target.value)}
+            style={inputStyle}
+          />
         </label>
       </div>
 
@@ -135,7 +181,41 @@ export function SizingPanel(props: SizingPanelProps): ReactElement {
         <p>Jalankan backtest dulu untuk melihat saran Kelly.</p>
       )}
 
-      <p>Data by Coingecko API</p>
+      {/* Q-FINAL-2: panel penjelasan/rumus supaya tab tidak kosong
+          secara struktural. */}
+      <div
+        style={{
+          marginTop: 24,
+          border: '1px solid #c9bda6',
+          borderRadius: 10,
+          background: '#ffffff',
+          padding: '16px 20px',
+        }}
+      >
+        <h3 style={{ margin: '0 0 8px', color: '#1f3a5f', fontSize: 16 }}>
+          Cara menghitungnya
+        </h3>
+        <p style={{ margin: '0 0 8px', fontSize: 14 }}>
+          <strong>Fixed-fractional:</strong> risk amount = ekuitas × risk % ÷
+          100; quantity = risk amount ÷ |harga entry − harga stop|; notional =
+          quantity × harga entry. Jadi berapa pun harga coin-nya, kerugian
+          maksimal per trade tetap sebesar risk % dari ekuitas.
+        </p>
+        <p style={{ margin: '0 0 8px', fontSize: 14 }}>
+          <strong>Kelly-lite:</strong> f* = win rate − (1 − win rate) ÷ payoff
+          ratio, dengan payoff ratio = rata-rata menang ÷ rata-rata kalah dari
+          hasil backtest. Kelly-lite memakai setengah Kelly penuh (½ × f*)
+          supaya ukuran posisi lebih aman dari varians.
+        </p>
+        <p style={{ margin: 0, fontSize: 14 }}>
+          <strong>Cara pakai singkat:</strong> isi ekuitas dan risk % (umumnya
+          1%), masukkan harga entry dan harga stop dari rencana trademu, lalu
+          pakai quantity hasil hitungan. Jalankan backtest dulu agar saran
+          Kelly muncul — kalau Kelly = 0, berarti tidak ada edge, jangan
+          pakai ukuran Kelly.
+        </p>
+      </div>
+
       <BatikStrip />
     </section>
   );

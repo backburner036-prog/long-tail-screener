@@ -31,7 +31,8 @@ export function AppShell({ activeTab, onTabChange, children }: AppShellProps) {
       }}
     >
       <header>
-        <BatikBand height={16} />
+        {/* Q-FINAL-4: pita header ditebalkan 16 → 30px + motif kawung */}
+        <BatikBand height={30} />
         <div style={{ padding: '20px 24px 8px' }}>
           <h1 style={{ margin: 0, color: INDIGO, fontSize: 32, lineHeight: 1.2 }}>
             Ekor Panjang
@@ -39,6 +40,10 @@ export function AppShell({ activeTab, onTabChange, children }: AppShellProps) {
           <p style={{ margin: '4px 0 0', color: '#6b6375' }}>
             Screener saham tokenisasi + backtester — ekor panjang, peluang panjang.
           </p>
+          {/* Q-FINAL-4: aksen motif kecil di sekitar judul utama */}
+          <div style={{ width: 160, marginTop: 10 }}>
+            <BatikBand height={10} />
+          </div>
         </div>
         <nav
           role="tablist"
