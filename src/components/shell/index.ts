@@ -7,7 +7,8 @@ export {
   getTabById,
   type TabDefinition,
   type TabId,
-} from './tabs.ts';
+  type TabProps,
+} from './tabs.tsx';
 export {
   equityCurvePath,
   equityCurvePoints,

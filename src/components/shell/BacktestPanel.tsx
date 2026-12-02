@@ -138,6 +138,9 @@ export function BacktestPanel({ onResult }: BacktestPanelProps) {
     }
     setRunning(true);
     setError(null);
+    // F-T5B-2 (review Pattimura): hasil lama dibersihkan saat run baru
+    // dimulai, supaya tidak dibaca sebagai hasil parameter yang baru.
+    setResult(null);
     try {
       const chart = await fetchMarketChart(effectiveCoinId, {
         vsCurrency: 'usd',
@@ -285,6 +288,12 @@ export function BacktestPanel({ onResult }: BacktestPanelProps) {
       {error && (
         <p role="alert" style={{ fontSize: 14, color: '#991b1b' }}>
           {error}
+        </p>
+      )}
+
+      {running && !result && (
+        <p role="status" style={{ fontSize: 14 }}>
+          Menjalankan backtest baru…
         </p>
       )}
 

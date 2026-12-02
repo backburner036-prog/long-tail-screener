@@ -6,7 +6,7 @@
  */
 import type { ReactNode } from 'react';
 import { BatikBand } from '../screener/BatikBand.tsx';
-import { TABS, type TabId } from './tabs.ts';
+import { TABS, type TabId } from './tabs.tsx';
 
 const INDIGO = '#1f3a5f';
 const TERAKOTA = '#c1552b';
