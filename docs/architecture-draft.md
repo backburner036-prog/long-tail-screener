@@ -89,15 +89,18 @@ bukan hasil deteksi otomatis):
 
 | Port | Peruntukan (rencana) |
 |------|----------------------|
-| 3206 | Dev server utama (Vite, `npm run dev`) |
-| 3207 | Cadangan / lane paralel 1 |
-| 3208 | Cadangan / lane paralel 2 |
-| 3209 | Cadangan / lane paralel 3 |
-| 3210 | Cadangan / lane paralel 4 |
+| 3206 | Dev server utama (Vite, `npm run dev`) — lane T1 (data layer CoinGecko) |
+| 3207 | Lane T2 — screener + banding issuer |
+| 3208 | Lane T3 — backtester |
+| 3209 | Lane T4 — sizing + risk |
+| 3210 | Lane T5b — integrasi shell |
 
 Catatan: port default Vite adalah 5173 — port 3206 dipakai bila dev server
-dijalankan dengan flag `--port 3206`. Jangan bentrok dengan lane lain; kalau
-port sudah dipakai, pakai port cadangan berikutnya dari tabel di atas.
+dijalankan dengan flag `--port 3206`. Setiap lane mengikat portnya sendiri
+sesuai tabel di atas (bukan cadangan bergilir) — samakan dengan DAG di
+`long-tail-brief.md`. Sebelum bind, cek `ss -ltn`; kalau port lane sudah
+dipakai, koordinasikan dengan koordinator (Soekarno), jangan ambil port
+lane lain.
 
 ## Aturan kepemilikan file
 
