@@ -1,6 +1,6 @@
 /**
  * Dev harness T2 — HANYA untuk verifikasi visual builder.
- * Jalan dengan: `npx vite --port 3207 --root src/app/screener/dev`
+ * Jalan dengan: `npx vite src/app/screener/dev --port 3207`
  * Bukan bagian dari App; wiring ke App.tsx dikerjakan koordinator (T5b).
  */
 import { StrictMode } from 'react';

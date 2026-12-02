@@ -48,7 +48,11 @@ export function friendlyErrorMessage(error: unknown): string {
       case 'SERVER_ERROR':
         return 'CoinGecko sedang bermasalah. Coba lagi sebentar lagi.';
       default:
-        return `Gagal memuat data: ${error.message}`;
+        // Pesan mentah dari client T1 bisa berisi detail teknis (URL/
+        // parameter) — jangan ditampilkan ke pengguna (F-T2-5). Detail
+        // tetap dicatat ke console untuk debugging.
+        console.warn('[screener] CoinGeckoError tak dikenal:', error.code, error.message);
+        return 'Gagal memuat data. Coba lagi.';
     }
   }
   return 'Gagal memuat data. Coba lagi.';
@@ -220,6 +224,11 @@ export function ScreenerPage() {
             }}
             watchlistIds={watchlistIds}
             onToggleWatchlist={toggleWatchlist}
+            emptyMessage={
+              quotes.length === 0
+                ? 'CoinGecko tidak mengembalikan data saham tokenisasi saat ini.'
+                : undefined
+            }
           />
           <p style={{ fontSize: 12, color: '#5c5344', margin: 0 }}>
             Data by Coingecko API

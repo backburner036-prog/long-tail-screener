@@ -75,6 +75,45 @@ describe('WatchlistStore', () => {
     storage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify({ bukan: 'array' }));
     expect(new WatchlistStore(storage).load()).toEqual([]);
   });
+
+  it('load: alert rusak dibuang, entri tetap dimuat (F-T2-3)', () => {
+    const storage = memoryStorage();
+    const store = new WatchlistStore(storage);
+    storage.setItem(
+      WATCHLIST_STORAGE_KEY,
+      JSON.stringify([
+        {
+          coinId: 'nvidia-xstock',
+          symbol: 'NVDAX',
+          name: 'NVIDIA xStock',
+          alerts: [
+            { id: 'ok', direction: 'above', price: 200 },
+            // direction tidak dikenal
+            { id: 'x1', direction: 'aneh', price: 200 },
+            // price string, bukan number
+            { id: 'x2', direction: 'below', price: '200' },
+            // price NaN (lolos JSON sebagai null) / bukan finite
+            { id: 'x3', direction: 'above', price: null },
+            // tanpa id
+            { direction: 'above', price: 200 },
+          ],
+        },
+        // name bukan string: seluruh entri dibuang
+        {
+          coinId: 'apple-xstock',
+          symbol: 'AAPLX',
+          name: 123,
+          alerts: [],
+        },
+      ]),
+    );
+    const loaded = store.load();
+    expect(loaded).toHaveLength(1);
+    expect(loaded[0].coinId).toBe('nvidia-xstock');
+    expect(loaded[0].alerts).toEqual([
+      { id: 'ok', direction: 'above', price: 200 },
+    ]);
+  });
 });
 
 describe('checkAlerts', () => {

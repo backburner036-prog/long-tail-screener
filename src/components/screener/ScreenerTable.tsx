@@ -13,6 +13,12 @@ interface ScreenerTableProps {
   onSortChange: (key: SortKey, direction: SortDirection) => void;
   watchlistIds: ReadonlySet<string>;
   onToggleWatchlist: (quote: IssuerQuote) => void;
+  /**
+   * Pesan saat `quotes` kosong. Default: hasil filter kosong.
+   * Pemanggil wajib mengisi pesan berbeda bila 0 baris datang dari API
+   (bukan karena filter) — lihat F-T2-2.
+   */
+  emptyMessage?: string;
 }
 
 const COLUMNS: Array<{ key: SortKey; label: string; numeric?: boolean }> = [
@@ -31,11 +37,12 @@ export function ScreenerTable({
   onSortChange,
   watchlistIds,
   onToggleWatchlist,
+  emptyMessage = 'Tidak ada token yang cocok dengan filter. Longgarkan filter atau reset.',
 }: ScreenerTableProps) {
   if (quotes.length === 0) {
     return (
       <p style={{ padding: 16, color: '#5c5344' }}>
-        Tidak ada token yang cocok dengan filter. Longgarkan filter atau reset.
+        {emptyMessage}
       </p>
     );
   }

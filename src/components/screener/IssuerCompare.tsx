@@ -42,7 +42,7 @@ export function IssuerCompare({ groups }: IssuerCompareProps) {
               }}
             >
               <header style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'baseline' }}>
-                <h3 style={{ margin: 0, fontSize: 17, color: '#1f3a5f' }}>{g.key}</h3>
+                <h3 style={{ margin: 0, fontSize: 17, color: '#1f3a5f' }}>{g.displayKey}</h3>
                 <span style={{ fontSize: 13, color: '#5c5344' }}>
                   {g.rows.length} issuer · median {formatUsd(g.medianPrice)}
                 </span>

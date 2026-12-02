@@ -26,19 +26,54 @@ describe('groupKey', () => {
     expect(groupKey(nvda)).toBe('NVDA');
     const mystery = sampleQuotes().find((q) => q.coinId === 'mystery-coin');
     expect(mystery).toBeDefined();
-    expect(groupKey(mystery!)).toBe('MYST');
+    // fallback ber-namespace SYM: (F-T2-4)
+    expect(groupKey(mystery!)).toBe('SYM:MYST');
+  });
+
+  it('fallback SYM: tidak bertabrakan dengan underlying yang sama (F-T2-4)', () => {
+    const [nvda] = sampleQuotes();
+    const impostor = {
+      ...nvda,
+      coinId: 'nvda-tanpa-underlying',
+      symbol: 'NVDA',
+      underlyingTicker: null,
+    };
+    expect(groupKey(nvda)).toBe('NVDA');
+    expect(groupKey(impostor)).toBe('SYM:NVDA');
+    expect(groupKey(nvda)).not.toBe(groupKey(impostor));
   });
 });
 
 describe('groupByUnderlying', () => {
   it('mengelompokkan per underlying + fallback symbol', () => {
     const groups = groupByUnderlying(sampleQuotes());
-    expect(groups.map((g) => g.key)).toEqual(['AAPL', 'NVDA', 'MYST']);
+    expect(groups.map((g) => g.key)).toEqual(['AAPL', 'NVDA', 'SYM:MYST']);
     expect(groups.find((g) => g.key === 'NVDA')?.rows).toHaveLength(3);
     expect(groups.find((g) => g.key === 'AAPL')?.rows).toHaveLength(2);
-    expect(groups.find((g) => g.key === 'MYST')?.rows).toHaveLength(1);
+    expect(groups.find((g) => g.key === 'SYM:MYST')?.rows).toHaveLength(1);
     // underlyingTicker null dipertahankan di kelompok fallback
-    expect(groups.find((g) => g.key === 'MYST')?.underlyingTicker).toBeNull();
+    expect(groups.find((g) => g.key === 'SYM:MYST')?.underlyingTicker).toBeNull();
+    // displayKey tanpa prefix SYM: (F-T2-4)
+    expect(groups.find((g) => g.key === 'SYM:MYST')?.displayKey).toBe('MYST');
+    expect(groups.find((g) => g.key === 'NVDA')?.displayKey).toBe('NVDA');
+  });
+
+  it('token fallback-symbol tidak bergabung ke kelompok underlying yang sama (F-T2-4)', () => {
+    const [nvda] = sampleQuotes();
+    const impostor = {
+      ...nvda,
+      coinId: 'nvda-tanpa-underlying',
+      issuer: 'Other' as const,
+      symbol: 'NVDA',
+      underlyingTicker: null,
+      currentPrice: 190,
+    };
+    const groups = groupByUnderlying([nvda, impostor]);
+    expect(groups).toHaveLength(2);
+    expect(groups.map((g) => g.key).sort()).toEqual(['NVDA', 'SYM:NVDA']);
+    expect(groups.find((g) => g.key === 'NVDA')?.rows).toHaveLength(1);
+    expect(groups.find((g) => g.key === 'SYM:NVDA')?.rows).toHaveLength(1);
+    expect(groups.find((g) => g.key === 'SYM:NVDA')?.displayKey).toBe('NVDA');
   });
 
   it('premium/diskon relatif terhadap median (NVDA: harga 175/180/185, median 180)', () => {
@@ -70,7 +105,7 @@ describe('groupByUnderlying', () => {
   });
 
   it('kelompok 1 issuer: spread 0, premium/diskon 0', () => {
-    const myst = groupByUnderlying(sampleQuotes()).find((g) => g.key === 'MYST');
+    const myst = groupByUnderlying(sampleQuotes()).find((g) => g.key === 'SYM:MYST');
     expect(myst!.spread).toBe(0);
     expect(myst!.spreadPct).toBe(0);
     expect(myst!.rows[0].premiumDiscountPct).toBe(0);

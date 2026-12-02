@@ -84,14 +84,40 @@ export class WatchlistStore {
     try {
       const parsed: unknown = JSON.parse(raw);
       if (!Array.isArray(parsed)) return [];
-      return parsed.filter(
-        (e): e is WatchlistEntry =>
-          typeof e === 'object' &&
-          e !== null &&
-          typeof (e as WatchlistEntry).coinId === 'string' &&
-          typeof (e as WatchlistEntry).symbol === 'string' &&
-          Array.isArray((e as WatchlistEntry).alerts),
-      );
+      const entries: WatchlistEntry[] = [];
+      for (const e of parsed) {
+        if (
+          typeof e !== 'object' ||
+          e === null ||
+          typeof (e as WatchlistEntry).coinId !== 'string' ||
+          typeof (e as WatchlistEntry).symbol !== 'string' ||
+          // entri tanpa nama string dibuang utuh (F-T2-3)
+          typeof (e as WatchlistEntry).name !== 'string' ||
+          !Array.isArray((e as WatchlistEntry).alerts)
+        ) {
+          continue;
+        }
+        // Validasi bentuk tiap alert: alert rusak (direction bukan
+        // above/below, price bukan number finite, id bukan string) dibuang,
+        // entrinya tetap dimuat (F-T2-3). Tanpa ini, alert hasil edit
+        // localStorage tangan bisa lolos dan memicu badge keliru.
+        const entry = e as WatchlistEntry;
+        entries.push({
+          coinId: entry.coinId,
+          symbol: entry.symbol,
+          name: entry.name,
+          alerts: entry.alerts.filter(
+            (a): a is PriceAlert =>
+              typeof a === 'object' &&
+              a !== null &&
+              typeof a.id === 'string' &&
+              (a.direction === 'above' || a.direction === 'below') &&
+              typeof a.price === 'number' &&
+              Number.isFinite(a.price),
+          ),
+        });
+      }
+      return entries;
     } catch {
       return [];
     }
