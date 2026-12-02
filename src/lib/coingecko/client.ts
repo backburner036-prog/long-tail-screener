@@ -275,8 +275,20 @@ export function createCoinGeckoClient(
   function parseRetryAfter(res: Response): number | undefined {
     const raw = res.headers.get('Retry-After');
     if (!raw) return undefined;
-    const secs = Number(raw);
-    return Number.isFinite(secs) && secs > 0 ? secs * 1000 : undefined;
+    const value = raw.trim();
+    if (value === '') return undefined;
+    // Bentuk 1: jumlah detik (yang umum dikirim CoinGecko).
+    const secs = Number(value);
+    if (Number.isFinite(secs) && secs > 0) return secs * 1000;
+    // Bentuk 2: HTTP-date (RFC 7231 §7.1.3), mis. "Wed, 21 Oct 2015 07:28:00 GMT".
+    // Bila tanggal sudah lewat / tidak bisa di-parse -> undefined (caller
+    // jatuh ke backoff eksponensial default).
+    const dateMs = Date.parse(value);
+    if (Number.isFinite(dateMs)) {
+      const delta = dateMs - Date.now();
+      return delta > 0 ? delta : undefined;
+    }
+    return undefined;
   }
 
   async function request<T>(path: string, scope: CacheScope): Promise<T> {
@@ -348,8 +360,13 @@ export function createCoinGeckoClient(
         }
         if (res.status >= 500) {
           if (attempt < maxRetries) {
+            // Urutan sama seperti 429 (F-T1-2): hitung delay dulu dari
+            // `attempt` saat ini, baru naikkan attempt — retry pertama
+            // = backoffBaseMs (bukan 2x).
+            const backoff =
+              backoffBaseMs * 2 ** attempt + Math.floor(Math.random() * 250);
             attempt += 1;
-            await sleep(backoffBaseMs * 2 ** attempt + Math.floor(Math.random() * 250));
+            await sleep(backoff);
             continue;
           }
           throw new CoinGeckoError('SERVER_ERROR', `CoinGecko ${res.status}: ${path}`, {

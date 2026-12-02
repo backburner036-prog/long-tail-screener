@@ -3,10 +3,17 @@
  *
  * Riset live 2 Des 2026 (API publik keyless):
  * - `/search?query=xStock` + `/coins/list?include_platform=true`
- * - 842 coin `*-xstock` punya mint di Solana; 481 coin Ondo tokenized di Solana.
+ * - 843 coin `*-xstock` punya mint di Solana; 481 coin Ondo tokenized
+ *   di Solana (semuanya bermint Solana). Angka dicek ulang live ronde
+ *   fix R1 2 Des 2026 ~12:32 WIB: 21.104 coin total, 905 `*-xstock(s)`,
+ *   843 di antaranya bermint Solana (sebelumnya tercatat 842 — selisih
+ *   1 coin, kemungkinan listing baru); Ondo tetap 481/481.
  * - Kategori CoinGecko yang benar: `tokenized-stock` (bukan `tokenized-stocks`).
  * - `/coins/markets?category=tokenized-stock` terverifikasi mengembalikan
  *   baris xStocks/bStocks/dll. diurutkan market cap.
+ * - 19/19 ID kurasi di bawah terverifikasi live via `/coins/{id}` ronde
+ *   fix R1 (ID ada + nama/simbol + mint Solana cocok; SpaceX sebelumnya
+ *   null, kini terisi dari `/coins/spacex-xstocks`).
  *
  * Daftar ini HANYA shortcut kurasi (ticker headline) — sumber kebenaran
  * runtime tetap `fetchTokenizedStocks()` (kategori `tokenized-stock`).
@@ -27,7 +34,7 @@ export interface CuratedTokenizedStock {
   solanaMint: string | null;
 }
 
-/** Ticker headline xStocks di Solana — ID + mint terverifikasi 2 Des 2026. */
+/** Ticker headline xStocks di Solana — 19/19 ID + mint terverifikasi live 2 Des 2026 (ronde fix R1). */
 export const TOKENIZED_STOCK_IDS: CuratedTokenizedStock[] = [
   { coinId: 'nvidia-xstock', symbol: 'NVDAX', underlyingTicker: 'NVDA', name: 'NVIDIA xStock', issuer: 'xStocks', solanaMint: 'Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh' },
   { coinId: 'tesla-xstock', symbol: 'TSLAX', underlyingTicker: 'TSLA', name: 'Tesla xStock', issuer: 'xStocks', solanaMint: 'XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB' },
@@ -42,7 +49,7 @@ export const TOKENIZED_STOCK_IDS: CuratedTokenizedStock[] = [
   { coinId: 'nasdaq-xstock', symbol: 'QQQX', underlyingTicker: 'QQQ', name: 'Nasdaq xStock', issuer: 'xStocks', solanaMint: 'Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ' },
   { coinId: 'circle-xstock', symbol: 'CRCLX', underlyingTicker: 'CRCL', name: 'Circle xStock', issuer: 'xStocks', solanaMint: 'XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1' },
   { coinId: 'microstrategy-xstock', symbol: 'MSTRX', underlyingTicker: 'MSTR', name: 'MicroStrategy xStock', issuer: 'xStocks', solanaMint: 'XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ' },
-  { coinId: 'spacex-xstocks', symbol: 'SPCXX', underlyingTicker: 'SPCX', name: 'SpaceX xStock', issuer: 'xStocks', solanaMint: null },
+  { coinId: 'spacex-xstocks', symbol: 'SPCXX', underlyingTicker: 'SPCX', name: 'SpaceX xStock', issuer: 'xStocks', solanaMint: 'Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8' },
   { coinId: 'goldman-sachs-xstock', symbol: 'GSX', underlyingTicker: 'GS', name: 'Goldman Sachs xStock', issuer: 'xStocks', solanaMint: 'XsgaUyp4jd1fNBCxgtTKkW64xnnhQcvgaxzsbAq5ZD1' },
   { coinId: 'coinbase-xstock', symbol: 'COINX', underlyingTicker: 'COIN', name: 'Coinbase xStock', issuer: 'xStocks', solanaMint: 'Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu' },
   { coinId: 'palantir-xstock', symbol: 'PLTRX', underlyingTicker: 'PLTR', name: 'Palantir xStock', issuer: 'xStocks', solanaMint: 'XsoBhf2ufR8fTyNSjqfU71DYGaE6Z3SUGAidpzriAA4' },

@@ -222,6 +222,67 @@ describe('error handling', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it('429 dengan Retry-After bentuk HTTP-date -> retryAfterMs = selisih tanggal (F-T1-3)', async () => {
+    const httpDate = new Date(Date.now() + 60_000).toUTCString();
+    const fetchMock = vi.fn(async () =>
+      jsonResponse({ status: { error_code: 429, error_message: 'rate limit' } }, 429, {
+        'Retry-After': httpDate,
+      }),
+    );
+    const client = createCoinGeckoClient({
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      maxRetries: 0,
+    });
+    try {
+      await client.fetchMarkets();
+      expect.unreachable('seharusnya throw RATE_LIMITED');
+    } catch (e) {
+      expect(e).toBeInstanceOf(CoinGeckoError);
+      const ms = (e as CoinGeckoError).retryAfterMs;
+      expect(ms).toBeDefined();
+      expect(ms!).toBeGreaterThan(55_000);
+      expect(ms!).toBeLessThanOrEqual(60_000);
+    }
+  });
+
+  it('429 dengan Retry-After tidak dikenal -> retryAfterMs undefined (fallback backoff)', async () => {
+    const fetchMock = vi.fn(async () =>
+      jsonResponse({ error: 'slow down' }, 429, { 'Retry-After': 'bukan-tanggal' }),
+    );
+    const client = createCoinGeckoClient({
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      maxRetries: 0,
+    });
+    try {
+      await client.fetchMarkets();
+      expect.unreachable('seharusnya throw RATE_LIMITED');
+    } catch (e) {
+      expect(e).toBeInstanceOf(CoinGeckoError);
+      expect((e as CoinGeckoError).retryAfterMs).toBeUndefined();
+    }
+  });
+
+  it('500 retry pertama menunggu ~backoffBaseMs, sama seperti 429 (F-T1-2)', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ error: 'boom' }, 500))
+      .mockResolvedValueOnce(jsonResponse(MARKETS_FIXTURE));
+    const client = createCoinGeckoClient({
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      maxRetries: 3,
+      backoffBaseMs: 1000,
+    });
+    const start = Date.now();
+    const rows = await client.fetchMarkets();
+    const elapsed = Date.now() - start;
+    expect(rows).toHaveLength(2);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    // Sebelum fix: retry pertama 5xx menunggu ~2000ms (attempt naik dulu).
+    // Sesudah fix: ~1000ms + jitter <=250ms, sama seperti 429.
+    expect(elapsed).toBeGreaterThanOrEqual(950);
+    expect(elapsed).toBeLessThan(1750);
+  });
+
   it('404 -> NOT_FOUND', async () => {
     const fetchMock = vi.fn(async () => jsonResponse({ error: 'coin not found' }, 404));
     const client = createCoinGeckoClient({ fetchImpl: fetchMock as unknown as typeof fetch });
