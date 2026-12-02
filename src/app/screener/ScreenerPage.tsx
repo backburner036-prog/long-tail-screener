@@ -153,7 +153,7 @@ export function ScreenerPage() {
         padding: 16,
       }}
     >
-      <BatikBand height={16} />
+      <BatikBand height={30} />{/* Q-FINAL-4: samakan pita header Screener dengan AppShell (30px) — putusan koordinator atas follow-up R1-visual */}
       <header style={{ padding: '12px 0 4px' }}>
         <h1 style={{ margin: 0, fontSize: 26, color: '#1f3a5f' }}>
           Ekor Panjang — Screener Saham Tokenisasi
