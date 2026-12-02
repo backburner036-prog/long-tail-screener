@@ -13,7 +13,7 @@
  * "Sizing & Risiko" (T4) bisa memakainya — App menyimpan, panel tidak
  * perlu tahu tab itu.
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   fetchMarketChart,
   fetchTokenizedStocks,
@@ -94,9 +94,12 @@ export function BacktestPanel({ onResult }: BacktestPanelProps) {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BacktestResult | null>(null);
 
-  useEffect(() => {
+  // Q-FINAL-5: pemuatan daftar coin diekstrak jadi fungsi sendiri supaya
+  // tombol "Coba lagi" di error box bisa memicu ulang fetch yang gagal.
+  const loadQuotes = useCallback(() => {
     let cancelled = false;
     setQuotesLoading(true);
+    setQuotesError(null);
     fetchTokenizedStocks({ perPage: 100 })
       .then((list) => {
         if (cancelled) return;
@@ -116,6 +119,8 @@ export function BacktestPanel({ onResult }: BacktestPanelProps) {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => loadQuotes(), [loadQuotes]);
 
   const effectiveCoinId = quotes.length > 0 ? coinId : manualId.trim();
 
@@ -273,11 +278,40 @@ export function BacktestPanel({ onResult }: BacktestPanelProps) {
         </button>
       </div>
 
+      {/* Q-FINAL-5: gaya error-state disamakan dengan Screener — kotak pink
+          ber-border merah + tombol "Coba lagi" yang memuat ulang daftar
+          coin (memanggil loadQuotes yang sama dengan mount awal). */}
       {quotesError && (
-        <p role="alert" style={{ fontSize: 14, color: '#991b1b' }}>
-          {quotesError} Kamu tetap bisa isi ID coin manual di atas — daftar
-          coin gagal dimuat, bukan aplikasinya.
-        </p>
+        <div
+          role="alert"
+          style={{
+            marginTop: 16,
+            border: '1px solid #b3261e',
+            background: '#fdecea',
+            borderRadius: 10,
+            padding: 16,
+          }}
+        >
+          <p style={{ margin: '0 0 12px', fontSize: 14 }}>
+            {quotesError} Kamu tetap bisa isi ID coin manual di atas — daftar
+            coin gagal dimuat, bukan aplikasinya.
+          </p>
+          <button
+            type="button"
+            onClick={() => void loadQuotes()}
+            disabled={quotesLoading}
+            style={{
+              padding: '8px 14px',
+              borderRadius: 6,
+              border: '1px solid #1f3a5f',
+              background: '#1f3a5f',
+              color: '#f7f1e5',
+              cursor: quotesLoading ? 'wait' : 'pointer',
+            }}
+          >
+            Coba lagi
+          </button>
+        </div>
       )}
       {quotes.length === 0 && !quotesLoading && !quotesError && (
         <p style={{ fontSize: 14 }}>
@@ -286,9 +320,18 @@ export function BacktestPanel({ onResult }: BacktestPanelProps) {
         </p>
       )}
       {error && (
-        <p role="alert" style={{ fontSize: 14, color: '#991b1b' }}>
-          {error}
-        </p>
+        <div
+          role="alert"
+          style={{
+            marginTop: 16,
+            border: '1px solid #b3261e',
+            background: '#fdecea',
+            borderRadius: 10,
+            padding: 16,
+          }}
+        >
+          <p style={{ margin: 0, fontSize: 14 }}>{error}</p>
+        </div>
       )}
 
       {running && !result && (
