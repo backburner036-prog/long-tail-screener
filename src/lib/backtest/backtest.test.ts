@@ -138,3 +138,62 @@ describe('backtest tambahan (T3-A)', () => {
     expect(pf).toBeCloseTo(r.trades[0].pnl, 9);
   });
 });
+
+describe('backtest fix ronde 1 (F-T3A-1, F-T3A-2)', () => {
+  it('F-T3A-1: parameter NaN/Infinity melempar Error (bukan 0 trade diam-diam)', () => {
+    const base = { candles: rising, strategy: 'momentum-breakout' as const, initialCapital: 1000 };
+    expect(() => runBacktest({ ...base, lookback: NaN })).toThrow();
+    expect(() => runBacktest({ ...base, lookback: Infinity })).toThrow();
+    expect(() => runBacktest({ ...base, strategy: 'ema-cross', emaFast: NaN })).toThrow();
+    expect(() => runBacktest({ ...base, strategy: 'ema-cross', emaSlow: Infinity })).toThrow();
+    expect(() => runBacktest({ ...base, inSampleRatio: NaN })).toThrow();
+    expect(() => runBacktest({ ...base, inSampleRatio: Infinity })).toThrow();
+    expect(() => runBacktest({ ...base, feeBps: NaN })).toThrow();
+    expect(() => runBacktest({ ...base, feeBps: Infinity })).toThrow();
+  });
+
+  it('F-T3A-1: harga candle non-finite atau <= 0 melempar Error', () => {
+    const base = { candles: rising, strategy: 'momentum-breakout' as const, initialCapital: 1000 };
+    const withBadClose = makeCandles([...Array.from({ length: 30 }, (_, i) => 100 + i * 1.5), NaN]);
+    expect(() => runBacktest({ ...base, candles: withBadClose })).toThrow();
+    const zeroClose = rising.map((c) => ({ ...c }));
+    zeroClose[10] = { ...zeroClose[10], close: 0 };
+    expect(() => runBacktest({ ...base, candles: zeroClose })).toThrow();
+    const negClose = rising.map((c) => ({ ...c }));
+    negClose[10] = { ...negClose[10], close: -5 };
+    expect(() => runBacktest({ ...base, candles: negClose })).toThrow();
+    const nanOpen = rising.map((c) => ({ ...c }));
+    nanOpen[10] = { ...nanOpen[10], open: NaN };
+    expect(() => runBacktest({ ...base, candles: nanOpen })).toThrow();
+    const infHigh = rising.map((c) => ({ ...c }));
+    infHigh[10] = { ...infHigh[10], high: Infinity };
+    expect(() => runBacktest({ ...base, candles: infHigh })).toThrow();
+  });
+
+  it('F-T3A-2: gap-down ekstrem -> kas <= 0 setelah trade 1, trading berhenti (tanpa quantity negatif)', () => {
+    // Seri probe Pattimura: naik 30 bar (entry 130 di open bar 21), lalu
+    // satu bar gap-down ke 0.1 (exit by signal di open bar 31), lalu pulih
+    // bertahap 105 -> 148.5 — cukup lama untuk memicu sinyal entry ke-2
+    // (bar 51) bila trading tidak dihentikan.
+    const gapDown = makeCandles([
+      ...Array.from({ length: 30 }, (_, i) => 100 + i * 1.5),
+      0.1,
+      ...Array.from({ length: 30 }, (_, i) => 105 + i * 1.5),
+    ]);
+    const r = runBacktest({
+      candles: gapDown,
+      strategy: 'momentum-breakout',
+      initialCapital: 1000,
+      feeBps: 100,
+    });
+    // Trade 1: masuk 130, keluar 0.1, pnl ~ -1009.24 -> kas ~ -9.24.
+    expect(r.trades.length).toBe(1);
+    expect(r.trades[0].entryPrice).toBe(130);
+    expect(r.trades[0].exitPrice).toBe(0.1);
+    expect(r.trades[0].quantity).toBeGreaterThan(0);
+    expect(r.trades[0].pnl).toBeCloseTo(-1009.24, 2);
+    // Tidak ada trade ke-2 (short tak disengaja dengan quantity negatif).
+    expect(r.trades.every((t) => t.quantity > 0)).toBe(true);
+    expect(r.finalEquity).toBeCloseTo(-9.24, 2);
+  });
+});

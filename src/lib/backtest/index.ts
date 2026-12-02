@@ -14,7 +14,7 @@ export interface BacktestParams {
   emaFast?: number;
   /** EMA lambat, default 26. */
   emaSlow?: number;
-  /** Biaya per round-trip dalam basis poin, default 0. */
+  /** Biaya per round-trip: feeBps/10000 × (entryNotional + exitNotional) per trade, default 0. */
   feeBps?: number;
 }
 
@@ -134,12 +134,43 @@ export function runBacktest(params: BacktestParams): BacktestResult {
   if (!Number.isFinite(initialCapital) || initialCapital <= 0) {
     throw new Error('runBacktest: initialCapital harus > 0');
   }
+  // F-T3A-1: parameter non-finite (NaN/Infinity) tidak boleh lolos diam-diam
+  // (sebelumnya lookback NaN -> Math.max(1, NaN) === NaN -> 0 trade tanpa
+  // throw; inSampleRatio NaN -> semua trade diam-diam out-of-sample).
+  // Harga candle juga harus finite dan > 0.
+  for (const [name, value] of [
+    ['lookback', params.lookback],
+    ['emaFast', params.emaFast],
+    ['emaSlow', params.emaSlow],
+    ['inSampleRatio', params.inSampleRatio],
+    ['feeBps', params.feeBps],
+  ] as const) {
+    if (value !== undefined && !Number.isFinite(value)) {
+      throw new Error(`runBacktest: ${name} harus finite`);
+    }
+  }
+  for (const c of candles) {
+    if (
+      !Number.isFinite(c.open) ||
+      !Number.isFinite(c.high) ||
+      !Number.isFinite(c.low) ||
+      !Number.isFinite(c.close) ||
+      c.open <= 0 ||
+      c.high <= 0 ||
+      c.low <= 0 ||
+      c.close <= 0
+    ) {
+      throw new Error(
+        'runBacktest: harga candle (open/high/low/close) harus finite dan > 0',
+      );
+    }
+  }
   const inSampleRatio = Math.min(1, Math.max(0, params.inSampleRatio ?? 0.7));
   const lookback = Math.max(1, Math.floor(params.lookback ?? 20));
   const emaFastPeriod = Math.max(1, Math.floor(params.emaFast ?? 12));
   const emaSlowPeriod = Math.max(1, Math.floor(params.emaSlow ?? 26));
   const feeBps = params.feeBps ?? 0;
-  if (!Number.isFinite(feeBps) || feeBps < 0) {
+  if (feeBps < 0) {
     throw new Error('runBacktest: feeBps harus >= 0');
   }
 
@@ -155,6 +186,10 @@ export function runBacktest(params: BacktestParams): BacktestResult {
   type Pending = { kind: 'enter' | 'exit' };
   let pending: Pending | null = null;
   let cash = initialCapital;
+  // F-T3A-2: true setelah sebuah trade ditutup dengan kas <= 0 — trading
+  // dihentikan untuk sisa seri (tanpa ini, trade berikutnya mendapat
+  // quantity negatif = short tak disengaja pada gap-down ekstrem).
+  let tradingHalted = false;
   let position: {
     entryPrice: number;
     quantity: number;
@@ -188,6 +223,7 @@ export function runBacktest(params: BacktestParams): BacktestResult {
     };
     closed.push({ trade, entryIndex: position.entryIndex, exitIndex });
     cash = position.entryEquity + pnl;
+    if (cash <= 0) tradingHalted = true;
     position = null;
   };
 
@@ -196,7 +232,7 @@ export function runBacktest(params: BacktestParams): BacktestResult {
     if (pending) {
       const p = pending;
       pending = null;
-      if (p.kind === 'enter' && !position) {
+      if (p.kind === 'enter' && !position && !tradingHalted && cash > 0) {
         const entryPrice = candles[i].open;
         position = {
           entryPrice,
@@ -242,6 +278,10 @@ export function runBacktest(params: BacktestParams): BacktestResult {
         // harfiah (high tertinggi lookback bar sebelumnya). Sinyal exit
         // pertama pada riseFall jatuh di bar 38, dieksekusi di open bar 39
         // — identik di prefix 40 maupun 41 bar (prefix-stability terjaga).
+        // Bar entry sendiri dikeluarkan dari jendela — low bar entry adalah
+        // harga sebelum/saat eksekusi open, bukan pergerakan posisi yang
+        // sedang berjalan; tanpa pengecualian ini sinyal pertama jatuh di
+        // bar 39 dan fixture ke-6 gagal.
         const start = Math.max(position.entryIndex + 1, i - lookback);
         if (start < i) {
           let lowestLow = Infinity;
