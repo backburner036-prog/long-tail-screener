@@ -116,3 +116,5 @@ panel watchlist, panel Backtester, dan panel Sizing & Risiko.
 - `docs/demo-script.md` — skrip video demo 60–90 detik, teks overlay saja.
 
 **Docs:** [Development guide](docs/DEVELOPMENT.md)
+
+**Docs:** [Troubleshooting](docs/TROUBLESHOOTING.md)
