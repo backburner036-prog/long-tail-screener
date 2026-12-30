@@ -114,3 +114,5 @@ panel watchlist, panel Backtester, dan panel Sizing & Risiko.
   free tier, kebijakan cache, ruling premium/diskon.
 - `docs/demo-guide.md` — panduan demo end-to-end untuk presenter.
 - `docs/demo-script.md` — skrip video demo 60–90 detik, teks overlay saja.
+
+**Docs:** [Development guide](docs/DEVELOPMENT.md)
