@@ -1,5 +1,7 @@
 # Ekor Panjang
 
+**Docs:** [FAQ](FAQ.md) · [AGENTS.md](AGENTS.md) · [CHANGELOG](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+
 > **Status: FINAL — W1–W4 selesai, 2 Desember 2026.** Semua fitur inti
 > selesai dan teruji (111 test, 0 gagal). Dokumen ini final untuk submit
 > Superteam Long Tail Hackathon Track 4. Tidak ada klaim di sini yang tidak
